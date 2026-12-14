@@ -331,7 +331,6 @@ header.navbar[data-nav="home"].nav-solid .nav-logo-white { opacity: 0; }
   }
 
   /* Header pills move into the menu panel on phones */
-  header.navbar #navLoginBtn,
   header.navbar #navContactBtn {
     display: none !important;
   }

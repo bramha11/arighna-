@@ -106,7 +106,7 @@
       }
     });
 
-    // Header pills (Log In / Contact) — shown inside the panel on phones
+    // Header pills (Contact) — shown inside the panel on phones
     var pills = actions.querySelectorAll("a");
     if (pills.length) {
       var actionRow = document.createElement("div");

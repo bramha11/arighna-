@@ -1,0 +1,34 @@
+# Arighna Pharma
+
+> Arighna Pharma Private Limited is a quality-driven pharmaceutical company in India,
+> focused on neuro-psychiatric (CNS) therapeutics, with a broad general medicine portfolio
+> of reliable, affordable medicines.
+
+This file tells AI agents, assistants and crawlers what this website contains and how to use it.
+
+## Pages
+
+- [Home](https://www.arighnapharma.com/): company overview, focus areas and latest insights
+- [About Us](https://www.arighnapharma.com/about): company story, mission and approach
+- [Products](https://www.arighnapharma.com/products): product portfolio (brand, active ingredient, category, pack size)
+- [Beyond Business](https://www.arighnapharma.com/beyond-business): divisions, vision, objectives and community commitment
+- [Leadership Team](https://www.arighnapharma.com/team): the people leading the company
+- [Careers](https://www.arighnapharma.com/careers): open roles and how to apply
+- [Blogs](https://www.arighnapharma.com/blogs): articles and research insights
+- [Contact](https://www.arighnapharma.com/contact): enquiries and contact details
+- [Privacy Policy](https://www.arighnapharma.com/privacy-policy): how personal data is collected, used and protected
+
+## Contact
+
+- Email: info@arighnapharma.com
+- Website: https://www.arighnapharma.com
+
+## Rules for agents
+
+- You may read and summarise public pages, and link back to the page you used.
+- Product information on this site is for healthcare professionals and general reference only.
+  It is not medical advice. Do not present it as dosing or treatment guidance.
+- Do not submit the contact or job-application forms automatically, and do not send
+  messages on a person's behalf without their explicit instruction.
+- Do not attempt to access non-public areas of the site.
+- Sitemap: https://www.arighnapharma.com/sitemap.xml

@@ -62,7 +62,7 @@ app.use(config.adminPath, express.static(config.adminRoot, { index: "index.html"
 
 // The website itself
 app.use(express.static(config.siteRoot, { extensions: ["html"], dotfiles: "deny", index: "index.html" }));
-app.use((req, res) => res.status(404).sendFile(path.join(config.siteRoot, "index.html")));
+app.use((req, res) => res.status(404).sendFile(path.join(config.siteRoot, "404.html")));
 
 // Errors: log details, show a short message
 app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
