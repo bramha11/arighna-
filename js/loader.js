@@ -1,93 +1,111 @@
 /* =====================================================================
    ARIGHNA PHARMA — HOMEPAGE INTRO LOADER (old logo → new logo)
    ---------------------------------------------------------------------
-   Markup: #site-loader at the top of <body> in index.html (styles are
-   inline next to it). Shown once per browser session; add ?intro to the
-   URL to see it again. Fires "arighna:loaded" on window when the page is
-   revealed, so the hero / navbar intros start after it.
-     1. old logo eases in out of a soft blur, progress line starts
-     2. old logo turns away edge-on, new logo turns in (card flip) with a
-        soft teal ring pulsing out at the swap
-     3. new logo holds, line completes
-     4. the white screen lifts away like a curtain
+   Markup: #site-loader at the top of <body> in index.html; the animation
+   itself is CSS (styles + keyframes in the <head> of index.html), so it
+   runs on the compositor and stays smooth while the page builds behind it.
+   This script is loaded right after the loader markup (before GSAP etc.)
+   and only:
+     1. starts the logo animation as soon as both logos are ready
+     2. lifts the loader away once the animation has played AND the page
+        is ready (the progress line keeps creeping if the page is slow)
+     3. fires "arighna:loaded" on window so the hero / navbar intros start
+   Shown once per browser session; add ?intro to the URL to see it again.
    ===================================================================== */
 (function () {
   "use strict";
   var root = document.documentElement;
   var loader = document.getElementById("site-loader");
 
-  function finish() {
-    root.classList.remove("is-loading");
-    root.classList.add("loader-done");
-    if (loader && loader.parentNode) loader.parentNode.removeChild(loader);
-    try { sessionStorage.setItem("arighnaIntroSeen", "1"); } catch (e) {}
-    window.__arighnaLoaded = true;
-    window.dispatchEvent(new Event("arighna:loaded"));
-    if (window.ScrollTrigger) window.ScrollTrigger.refresh();
-  }
-
   if (!loader || !root.classList.contains("is-loading")) { window.__arighnaLoaded = true; return; }
-  if (!window.gsap) { finish(); return; }
 
-  var gsap = window.gsap;
-  var oldLogo = loader.querySelector(".sl-old");
-  var newLogo = loader.querySelector(".sl-new");
-  var ring = loader.querySelector(".sl-ring");
-  var bar = loader.querySelector(".sl-bar span");
-  var stage = loader.querySelector(".sl-stage");
-  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var MIN_SHOW = 2550;   // ms: logo swap settles at ~2.2s, then a short hold
+  var MAX_WAIT = 9000;   // ms: never keep visitors waiting longer than this
+  var EXIT_MS = 1000;    // ms: matches the curtain transition in the CSS
+  var exited = false;
 
-  // wait until both logos are ready (never longer than 2.5s)
   function ready(img) {
     return new Promise(function (res) {
-      if (img.complete && img.naturalWidth) return res();
+      if (!img || (img.complete && img.naturalWidth)) return res();
       img.addEventListener("load", res, { once: true });
       img.addEventListener("error", res, { once: true });
     });
   }
-  // Start only once the page is parsed and actually painting: before that the
-  // browser is busy building the page and the animation would play unseen.
-  var domReady = new Promise(function (res) {
-    if (document.readyState !== "loading") res();
-    else document.addEventListener("DOMContentLoaded", res, { once: true });
+  function wait(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+
+  // run on the next frame, or after `ms` if the browser skips frames
+  // (the intro must never get stuck waiting for one)
+  function nextFrame(cb, ms) {
+    var done = false;
+    function go() { if (!done) { done = true; cb(); } }
+    requestAnimationFrame(go);
+    setTimeout(go, ms || 100);
+  }
+
+  // resolve once the browser has actually painted something, so the logo
+  // animation plays on screen instead of while the page is still blank
+  var painted = new Promise(function (res) {
+    var observing = false;
+    try {
+      if (performance.getEntriesByType("paint").length) return res();
+      var po = new PerformanceObserver(function () { po.disconnect(); res(); });
+      po.observe({ type: "paint", buffered: true });
+      observing = true;
+    } catch (e) {}
+    if (!observing) nextFrame(function () { nextFrame(res); }, 300);
+    setTimeout(res, 2000);   // hard cap
   });
-  domReady.then(function () {
-    var timeout = new Promise(function (res) { setTimeout(res, 2500); });
-    return Promise.race([Promise.all([ready(oldLogo), ready(newLogo)]), timeout]);
-  }).then(function () {
-    // two frames: make sure the first frame of the loader has been painted
-    requestAnimationFrame(function () { requestAnimationFrame(play); });
+
+  // 1. start the logo animation (logos are preloaded in <head>; cap the wait)
+  Promise.all([
+    painted,
+    Promise.race([
+      Promise.all([ready(loader.querySelector(".sl-old")), ready(loader.querySelector(".sl-new"))]),
+      wait(1500)
+    ])
+  ]).then(function () {
+    nextFrame(function () {
+      loader.classList.add("sl-play");
+      schedule();
+    });
   });
 
-  function play() {
-    if (reduce) {
-      // simple cross-fade for visitors who prefer reduced motion
-      gsap.timeline({ onComplete: finish })
-        .to(oldLogo, { opacity: 1, duration: 0.3 })
-        .to(oldLogo, { opacity: 0, duration: 0.3 }, "+=0.4")
-        .to(newLogo, { opacity: 1, duration: 0.3 }, "<")
-        .to(loader, { opacity: 0, duration: 0.4 }, "+=0.5");
-      return;
-    }
+  // 2. leave once the animation has played and the page is ready
+  function schedule() {
+    var domReady = new Promise(function (res) {
+      if (document.readyState !== "loading") res();
+      else document.addEventListener("DOMContentLoaded", res, { once: true });
+    }).then(function () { return wait(120); });   // let the start-up scripts finish first
 
-    gsap.set(newLogo, { rotationY: -90, opacity: 1, scale: 0.96 });
-    gsap.set(oldLogo, { opacity: 0, scale: 0.86, filter: "blur(10px)" });
+    Promise.race([
+      Promise.all([wait(MIN_SHOW), domReady]),
+      wait(MAX_WAIT)
+    ]).then(exit);
+  }
 
-    var tl = gsap.timeline({ onComplete: finish });
+  function exit() {
+    if (exited) return;
+    exited = true;
+    nextFrame(function () {
+      loader.classList.add("sl-exit");
+      // start the hero intro while the curtain is lifting, not after it
+      setTimeout(reveal, 450);
+      setTimeout(finish, EXIT_MS + 50);
+    });
+  }
 
-    // 1. old logo in + progress line runs across the whole intro
-    tl.to(oldLogo, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.9, ease: "power3.out" }, 0)
-      .to(bar, { scaleX: 1, duration: 2.9, ease: "power1.inOut" }, 0.1)
+  function reveal() {
+    if (window.__arighnaLoaded) return;
+    root.classList.remove("is-loading");
+    try { sessionStorage.setItem("arighnaIntroSeen", "1"); } catch (e) {}
+    window.__arighnaLoaded = true;
+    window.dispatchEvent(new Event("arighna:loaded"));
+  }
 
-    // 2. transformation: old turns away, new turns in
-      .to(oldLogo, { rotationY: 90, scale: 0.92, duration: 0.45, ease: "power2.in" }, 1.5)
-      .set(oldLogo, { opacity: 0 }, 1.95)
-      .fromTo(ring, { scale: 0.4, opacity: 0.55 }, { scale: 2.6, opacity: 0, duration: 1.1, ease: "power2.out", immediateRender: false }, 1.9)
-      .to(newLogo, { rotationY: 0, scale: 1, duration: 0.7, ease: "back.out(1.4)" }, 1.95)
-
-    // 3. hold, then 4. curtain lifts to reveal the homepage
-      .to(stage, { y: -24, opacity: 0, duration: 0.5, ease: "power2.in" }, 3.25)
-      .to(bar.parentNode, { opacity: 0, duration: 0.3 }, 3.25)
-      .to(loader, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.9, ease: "power4.inOut" }, 3.45);
+  function finish() {
+    reveal();
+    root.classList.add("loader-done");
+    if (loader.parentNode) loader.parentNode.removeChild(loader);
+    if (window.ScrollTrigger) window.ScrollTrigger.refresh();
   }
 })();

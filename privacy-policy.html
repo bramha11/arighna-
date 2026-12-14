@@ -2,6 +2,8 @@
 <html lang="en" class="dark scroll-smooth">
 <head>
   <meta charset="UTF-8" />
+  <!-- Old links like /about/ (trailing slash) break the relative CSS/JS paths: send them to /about -->
+  <script>(function(l){var p=l.pathname;if(p.length>1&&p.charAt(p.length-1)==="/")l.replace(p.replace(/\/+$/,"")+l.search+l.hash);})(location);</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Read the Arighna Pharma Privacy Policy: what personal data we collect through this website, how we use and protect it, and your rights under Indian law." />
   <link rel="canonical" href="https://arighnapharma.com/privacy-policy" />

@@ -60,6 +60,14 @@ app.get(config.adminPath, (req, res, next) => {
 // Admin panel files
 app.use(config.adminPath, express.static(config.adminRoot, { index: "index.html", dotfiles: "deny" }));
 
+// Old links like "/about/" -> "/about" (with the slash, relative CSS/JS paths break)
+app.use((req, res, next) => {
+  if ((req.method === "GET" || req.method === "HEAD") && req.path.length > 1 && req.path.endsWith("/")) {
+    return res.redirect(301, req.path.replace(/\/+$/, "") + req.url.slice(req.path.length));
+  }
+  next();
+});
+
 // The website itself
 app.use(express.static(config.siteRoot, { extensions: ["html"], dotfiles: "deny", index: "index.html" }));
 app.use((req, res) => res.status(404).sendFile(path.join(config.siteRoot, "404.html")));

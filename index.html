@@ -2,6 +2,8 @@
 <html lang="en" class="dark scroll-smooth">
 <head>
   <meta charset="UTF-8" />
+  <!-- Old links like /about/ (trailing slash) break the relative CSS/JS paths: send them to /about -->
+  <script>(function(l){var p=l.pathname;if(p.length>1&&p.charAt(p.length-1)==="/")l.replace(p.replace(/\/+$/,"")+l.search+l.hash);})(location);</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Arighna Pharma is a quality-driven pharmaceutical company in India focused on neuro-psychiatric (CNS) therapeutics and reliable, affordable general medicines." />
   <link rel="canonical" href="https://arighnapharma.com/" />
@@ -24,16 +26,21 @@
   <style>
     html.is-loading, html.is-loading body { overflow: hidden !important; }
     html.loader-done #site-loader { display: none !important; }
+    /* The intro runs on CSS animations (transform/opacity only), so the browser
+       plays it on the compositor and it stays smooth while the page is still
+       being built behind it. js/loader.js only starts it and lifts it away. */
     #site-loader {
       position: fixed; inset: 0; z-index: 9999;
       background: #FFFFFF;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 44px;
-      clip-path: inset(0% 0% 0% 0%);
+      will-change: transform;
+      transition: transform .85s cubic-bezier(.76,0,.24,1) .15s;
     }
     #site-loader .sl-stage {
       position: relative;
       width: min(340px, 72vw); height: min(250px, 53vw);
       perspective: 900px;
+      transition: transform .45s cubic-bezier(.55,0,1,.45), opacity .45s cubic-bezier(.55,0,1,.45);
     }
     #site-loader .sl-old, #site-loader .sl-new {
       position: absolute; inset: 0; width: 100%; height: 100%;
@@ -47,9 +54,47 @@
       width: 160px; height: 160px; margin: -80px 0 0 -80px;
       border-radius: 50%; border: 2px solid #0493BB; opacity: 0; pointer-events: none;
     }
-    #site-loader .sl-bar { width: min(200px, 48vw); height: 2px; border-radius: 2px; background: #E2E8F0; overflow: hidden; }
+    #site-loader .sl-bar { width: min(200px, 48vw); height: 2px; border-radius: 2px; background: #E2E8F0; overflow: hidden; transition: opacity .3s ease; }
     #site-loader .sl-bar span { display: block; width: 100%; height: 100%; background: #0493BB; transform: scaleX(0); transform-origin: left center; }
+
+    /* progress line moves from the first frame; if the page needs longer it keeps creeping */
+    html.is-loading #site-loader .sl-bar span { animation: sl-bar 2.4s cubic-bezier(.33,0,.2,1) both, sl-bar-creep 9s linear 2.4s forwards; }
+    /* 1. old logo in  2. turns away edge-on  3. new logo turns in with a ring pulse */
+    #site-loader.sl-play .sl-old  { animation: sl-old 1.55s both; }
+    #site-loader.sl-play .sl-new  { animation: sl-new .7s cubic-bezier(.34,1.45,.64,1) 1.5s both, sl-breathe 1.5s ease-in-out 2.3s infinite alternate; }
+    #site-loader.sl-play .sl-ring { animation: sl-ring 1.1s cubic-bezier(.22,.61,.36,1) 1.45s both; }
+    /* 4. lift away like a curtain */
+    #site-loader.sl-exit { transform: translate3d(0,-100%,0); }
+    #site-loader.sl-exit .sl-stage { transform: translate3d(0,-24px,0); opacity: 0; }
+    #site-loader.sl-exit .sl-bar { opacity: 0; }
+
+    @keyframes sl-bar       { from { transform: scaleX(0); } to { transform: scaleX(.85); } }
+    @keyframes sl-bar-creep { from { transform: scaleX(.85); } to { transform: scaleX(.97); } }
+    @keyframes sl-old {
+      0%   { opacity: 0; transform: scale(.86); animation-timing-function: cubic-bezier(.22,1,.36,1); }
+      45%  { opacity: 1; transform: scale(1); }
+      71%  { opacity: 1; transform: rotateY(0deg) scale(1); animation-timing-function: cubic-bezier(.55,0,1,.45); }
+      99%  { opacity: 1; transform: rotateY(90deg) scale(.92); }
+      100% { opacity: 0; transform: rotateY(90deg) scale(.92); }
+    }
+    @keyframes sl-new  { from { opacity: 1; transform: rotateY(-90deg) scale(.96); } to { opacity: 1; transform: rotateY(0deg) scale(1); } }
+    /* while the page finishes loading, the new logo breathes gently instead of sitting still */
+    @keyframes sl-breathe { from { transform: scale(1); } to { transform: scale(1.035); } }
+    @keyframes sl-ring { from { opacity: .55; transform: scale(.4); } to { opacity: 0; transform: scale(2.6); } }
+    @keyframes sl-fade-in  { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes sl-fade-out { from { opacity: 1; } to { opacity: 0; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      #site-loader.sl-play .sl-old  { animation: sl-fade-in .3s both, sl-fade-out .3s .9s forwards; }
+      #site-loader.sl-play .sl-new  { animation: sl-fade-in .3s .9s both; }
+      #site-loader.sl-play .sl-ring { animation: none; }
+      #site-loader { transition: opacity .4s ease; }
+      #site-loader.sl-exit { transform: none; opacity: 0; }
+    }
   </style>
+  <!-- intro logos: fetch first, they are the first thing on screen -->
+  <link rel="preload" as="image" href="assets/Photos/oldlogo-intro.png" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/Photos/newlogo-intro.png" fetchpriority="high">
   <title>Arighna Pharma | CNS &amp; Neuro-Psychiatry Medicines, India</title>
   <link rel="icon" type="image/png" href="assets/Photos/logo-mark.png" />
   <link rel="apple-touch-icon" href="assets/Photos/logo-mark.png" />
@@ -205,16 +250,17 @@
 <div id="site-loader" aria-hidden="true" data-anim="none">
   <div class="sl-stage">
     <span class="sl-ring"></span>
-    <img class="sl-old" src="assets/Photos/oldlogo.png" alt="" />
-    <img class="sl-new" src="assets/Photos/newlogo.png" alt="" />
+    <img class="sl-old" src="assets/Photos/oldlogo-intro.png" alt="" width="486" height="520" fetchpriority="high" />
+    <img class="sl-new" src="assets/Photos/newlogo-intro.png" alt="" width="699" height="520" fetchpriority="high" />
   </div>
   <div class="sl-bar"><span></span></div>
 </div>
+<!-- Intro starts right away; it does not wait for the libraries below -->
+<script src="js/loader.js"></script>
 <!-- Libraries (loaded here, not in <head>, so the page can paint first) -->
 <script src="https://unpkg.com/lucide@1.91.0/dist/umd/lucide.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="js/loader.js"></script>
 
 
   <!-- ==========================================
