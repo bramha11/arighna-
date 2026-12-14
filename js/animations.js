@@ -30,6 +30,28 @@
   gsap.registerPlugin(ScrollTrigger);
 
   /* ------------------------------------------------------------------
+     SMOOTH SCROLLING WITHOUT BREAKING SCROLLTRIGGER
+     Do NOT put `scroll-smooth` (CSS scroll-behavior: smooth) back on <html>:
+     it makes ScrollTrigger mis-measure every trigger when it refreshes mid-
+     page (it jumps the page to the top to measure, and that jump becomes a
+     slow glide), so after e.g. a button click or the contact form jumping
+     to an empty required field, whole sections stayed hidden. Same-page
+     #links are smooth-scrolled here in JS instead.
+     ------------------------------------------------------------------ */
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest("a[href*='#']");
+    if (!a) return;
+    var url = new URL(a.href, location.href);
+    if (!url.hash || url.pathname !== location.pathname || url.search !== location.search) return;
+    var target = url.hash === "#" ? null : document.getElementById(decodeURIComponent(url.hash.slice(1)));
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (history.pushState) history.pushState(null, "", url.hash);
+  });
+
+  /* ------------------------------------------------------------------
      CONFIG
      ------------------------------------------------------------------ */
 
@@ -280,7 +302,10 @@
       return u.el;
     });
 
-    // Hidden start state
+    // Hidden start state. CSS transitions (e.g. Tailwind transition-all for a
+    // hover shadow) are switched off first, otherwise the hide becomes a
+    // visible fade-out on load; show() turns them back on when it finishes.
+    pauseCss(els);
     units.forEach(function (u) { gsap.set(u.el, FROM[u.kind]); });
 
     // Inner image "zoom settle" for image boxes
@@ -293,6 +318,12 @@
         }
       });
       return imgs;
+    }
+
+    // inside the part of the screen where reveals happen (matches start: top 90%)
+    function inRevealZone(el) {
+      var r = el.getBoundingClientRect();
+      return r.top < window.innerHeight * 0.9 && r.bottom > 0;
     }
 
     function headings(batch) {
@@ -352,11 +383,24 @@
       onEnter: show,
       onEnterBack: show,
       onLeave: function (b) { hide(b, GONE_UP); },
-      onLeaveBack: function (b) { hide(b, FROM); }
+      // Things that are on screen at the very top of the page (their start
+      // clamps to 0) must not hide again when you scroll back up to the top.
+      onLeaveBack: function (b) {
+        b = b.filter(function (el) { return !inRevealZone(el); });
+        if (b.length) hide(b, FROM);
+      }
     });
 
-    // Anything already on screen at load (e.g. the page was reloaded mid-scroll)
     ScrollTrigger.refresh();
+
+    // Anything already on screen at load. Their trigger start clamps to 0,
+    // and at scroll 0 ScrollTrigger never fires onEnter for them, so without
+    // this they stayed invisible until the visitor scrolled (e.g. the
+    // Leadership card below the short Team page hero).
+    var onScreenNow = els.filter(function (el) {
+      return inRevealZone(el) && gsap.getProperty(el, "opacity") < 0.5;
+    });
+    if (onScreenNow.length) show(onScreenNow);
   }
 
   /* ------------------------------------------------------------------
@@ -370,11 +414,13 @@
   }
 
   /* ------------------------------------------------------------------
-     4. FILTERED / RE-RENDERED GRIDS (Products, Blogs)
+     4. FILTERED / RE-RENDERED GRIDS (Blogs)
      When search or category filters rebuild a grid, the new cards get a
      quick staggered entrance instead of just popping in.
      ------------------------------------------------------------------ */
-  var DYNAMIC = "#productGrid, #productCompact, #productGrouped, #blogGrid";
+  // (product grids are left out on purpose: the Products directory has no animation
+  //  apart from its heading)
+  var DYNAMIC = "#blogGrid";
   function watchDynamicGrids() {
     var grids = document.querySelectorAll(DYNAMIC);
     if (!grids.length || !window.MutationObserver) return;
