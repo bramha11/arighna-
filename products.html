@@ -22,32 +22,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
-          colors: {
-            pharma: {
-              navy: '#002A5C',
-              blue: '#0493BB',
-              white: '#FFFFFF',
-            }
-          }
-        }
-      }
-    }
-  </script>
 
-  <!-- Lucide Icons CDN -->
-  <script src="https://unpkg.com/lucide@latest"></script>
 
-  <!-- GSAP CDN -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 
   <style>
     html, body {
@@ -63,6 +39,33 @@
   <script src="js/navbar.js" defer></script>
   <script src="js/animations.js" defer></script>
   <script src="js/hero-rotate.js" defer></script>
+  <!-- Structured data for search engines (schema.org) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.arighnapharma.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Products",
+            "item": "https://www.arighnapharma.com/products"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- Tailwind CSS (pre-built: css/tailwind.css, config: tailwind.config.js). Keep it last in <head>. -->
+  <link rel="stylesheet" href="css/tailwind.css">
 </head>
 <body class="bg-white text-[#002A5C] font-sans antialiased selection:bg-[#0493BB] selection:text-white flex flex-col items-center">
 
@@ -228,7 +231,7 @@
             <button 
               id="btnGridView" 
               onclick="setViewMode('grid')" 
-              title="Grid View" 
+              title="Grid View" aria-label="Grid View" 
               class="p-2.5 rounded-[22px] transition-all bg-[#002A5C] text-white"
             >
               <i data-lucide="layout-grid" class="w-5 h-5"></i>
@@ -236,7 +239,7 @@
             <button 
               id="btnListView" 
               onclick="setViewMode('list')" 
-              title="Table View" 
+              title="Table View" aria-label="Table View" 
               class="p-2.5 rounded-[22px] transition-all text-slate-400 hover:text-[#002A5C]"
             >
               <i data-lucide="table" class="w-5 h-5"></i>
@@ -244,7 +247,7 @@
             <button 
               id="btnCompactView" 
               onclick="setViewMode('compact')" 
-              title="Compact List View" 
+              title="Compact List View" aria-label="Compact List View" 
               class="p-2.5 rounded-[22px] transition-all text-slate-400 hover:text-[#002A5C]"
             >
               <i data-lucide="list" class="w-5 h-5"></i>
@@ -252,7 +255,7 @@
             <button 
               id="btnGroupedView" 
               onclick="setViewMode('grouped')" 
-              title="Category Grouped View" 
+              title="Category Grouped View" aria-label="Category Grouped View" 
               class="p-2.5 rounded-[22px] transition-all text-slate-400 hover:text-[#002A5C]"
             >
               <i data-lucide="layers" class="w-5 h-5"></i>
@@ -344,6 +347,10 @@
   <!-- ==========================================
         JAVASCRIPT: DATASET, FILTER & VIEW ENGINE
   =========================================== -->
+  <!-- Libraries (loaded here, not in <head>, so the page can paint first) -->
+  <script src="https://unpkg.com/lucide@1.91.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script>
     const products = [
       { brand: "AMISALRA OD 50", active: "AMISULPRIDE ORODISPERSIBLE 50MG TAB", category: "Atypical Antipsychotics", pack: "10'S" },

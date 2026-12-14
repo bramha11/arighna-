@@ -22,36 +22,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
-          colors: {
-            pharma: {
-              navy: '#002A5C',
-              blue: '#0493BB',
-              white: '#FFFFFF',
-            }
-          }
-        }
-      }
-    }
-  </script>
   
   <!-- Preload local 3D file for faster fetch -->
 
-  <!-- Lucide Icons CDN -->
-  <script src="https://unpkg.com/lucide@latest"></script>
   
   <!-- Spline Viewer CDN -->
 
   <!-- GSAP & ScrollTrigger CDN -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 
   <style>
     /* Prevent horizontal overflow during expansion */
@@ -89,6 +66,33 @@
   <script src="js/responsive.js" defer></script>
   <script src="js/navbar.js" defer></script>
   <script src="js/animations.js" defer></script>
+  <!-- Structured data for search engines (schema.org) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.arighnapharma.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "About Us",
+            "item": "https://www.arighnapharma.com/about"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- Tailwind CSS (pre-built: css/tailwind.css, config: tailwind.config.js). Keep it last in <head>. -->
+  <link rel="stylesheet" href="css/tailwind.css">
 </head>
 <body class="bg-white text-pharma-navy font-sans antialiased selection:bg-pharma-blue selection:text-white flex flex-col items-center">
 
@@ -328,6 +332,10 @@
   </div>
 </section>
 
+<!-- Libraries (loaded here, not in <head>, so the page can paint first) -->
+<script src="https://unpkg.com/lucide@1.91.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script>
   // Overview: word-by-word colour fill, growing image placeholder, count-up stats
   document.addEventListener("DOMContentLoaded", function () {

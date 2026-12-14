@@ -22,32 +22,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
-          colors: {
-            pharma: {
-              navy: '#002A5C',
-              blue: '#0493BB',
-              white: '#FFFFFF',
-            }
-          }
-        }
-      }
-    }
-  </script>
 
-  <!-- Lucide Icons CDN -->
-  <script src="https://unpkg.com/lucide@latest"></script>
 
-  <!-- GSAP CDN -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 
   <style>
     html, body {
@@ -62,6 +38,39 @@
   <script src="js/responsive.js" defer></script>
   <script src="js/navbar.js" defer></script>
   <script src="js/animations.js" defer></script>
+  <!-- Structured data for search engines (schema.org) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.arighnapharma.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blogs",
+            "item": "https://www.arighnapharma.com/blogs"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Article",
+            "item": "https://www.arighnapharma.com/bloginside"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- Tailwind CSS (pre-built: css/tailwind.css, config: tailwind.config.js). Keep it last in <head>. -->
+  <link rel="stylesheet" href="css/tailwind.css">
 </head>
 <body class="bg-white text-[#002A5C] font-sans antialiased selection:bg-[#0493BB] selection:text-white flex flex-col items-center">
 
@@ -151,10 +160,10 @@
       <!-- Author Bar & Meta Details -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6 py-6 border-y border-slate-200/80">
         <div class="flex items-center gap-4">
-          <div id="artInitials" class="w-12 h-12 rounded-full bg-slate-200 border-2 border-white shadow-sm flex items-center justify-center font-bold text-[#002A5C]">AS</div>
+          <div id="artInitials" class="w-12 h-12 rounded-full bg-slate-200 border-2 border-white shadow-sm flex items-center justify-center font-bold text-[#002A5C]">AP</div>
           <div>
-            <h4 id="artAuthor" class="text-sm font-bold text-[#002A5C]">Dr. Arnab Sen</h4>
-            <p id="artAuthorRole" class="text-xs text-slate-500 font-medium">Head of Clinical Research & Formulation</p>
+            <p id="artAuthor" class="text-sm font-bold text-[#002A5C]">Arighna Pharma</p>
+            <p id="artAuthorRole" class="text-xs text-slate-500 font-medium">Editorial Team</p>
           </div>
         </div>
         <div class="flex items-center gap-6 text-xs font-medium text-slate-400">
@@ -190,13 +199,13 @@
       <!-- Left Sticky Share & Actions Bar -->
       <div class="hidden lg:block lg:col-span-2">
         <div class="sticky top-32 flex flex-col items-center gap-4 py-4 px-3 rounded-[24px] bg-slate-50 border border-slate-200/80 shadow-sm w-fit">
-          <button class="w-10 h-10 rounded-full bg-white border border-slate-200 text-[#002A5C] hover:bg-[#0493BB] hover:text-white hover:border-[#0493BB] transition-all flex items-center justify-center shadow-sm" title="Share Article">
+          <button class="w-10 h-10 rounded-full bg-white border border-slate-200 text-[#002A5C] hover:bg-[#0493BB] hover:text-white hover:border-[#0493BB] transition-all flex items-center justify-center shadow-sm" title="Share Article" aria-label="Share Article">
             <i data-lucide="share-2" class="w-4 h-4"></i>
           </button>
-          <button class="w-10 h-10 rounded-full bg-white border border-slate-200 text-[#002A5C] hover:bg-[#0493BB] hover:text-white hover:border-[#0493BB] transition-all flex items-center justify-center shadow-sm" title="Bookmark">
+          <button class="w-10 h-10 rounded-full bg-white border border-slate-200 text-[#002A5C] hover:bg-[#0493BB] hover:text-white hover:border-[#0493BB] transition-all flex items-center justify-center shadow-sm" title="Bookmark" aria-label="Bookmark">
             <i data-lucide="bookmark" class="w-4 h-4"></i>
           </button>
-          <button class="w-10 h-10 rounded-full bg-white border border-slate-200 text-[#002A5C] hover:bg-[#0493BB] hover:text-white hover:border-[#0493BB] transition-all flex items-center justify-center shadow-sm" title="Print Article">
+          <button class="w-10 h-10 rounded-full bg-white border border-slate-200 text-[#002A5C] hover:bg-[#0493BB] hover:text-white hover:border-[#0493BB] transition-all flex items-center justify-center shadow-sm" title="Print Article" aria-label="Print Article">
             <i data-lucide="printer" class="w-4 h-4"></i>
           </button>
         </div>
@@ -523,6 +532,10 @@
     #artBody .live-content img { width: 100%; height: auto; border-radius: 28px; border: 1px solid #E2E8F0; margin: 2.5rem 0; }
   </style>
   <script src="js/blog-data.js"></script>
+  <!-- Libraries (loaded here, not in <head>, so the page can paint first) -->
+  <script src="https://unpkg.com/lucide@1.91.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script>
     (function () {
       var slug = new URLSearchParams(location.search).get("slug");
