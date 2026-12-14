@@ -11,7 +11,7 @@ const OUT = path.join(ROOT, "dist");
 
 const ROOT_FILES = ["robots.txt", "sitemap.xml", "agents.txt", "_headers"];
 const FOLDERS = ["css", "js", "assets"];
-const SKIP_PAGES = ["try.html"]; // test page, not part of the site
+const SKIP_PAGES = []; // pages to leave out of the upload, e.g. ["test.html"]
 
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT);
