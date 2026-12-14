@@ -8,20 +8,20 @@ This file tells AI agents, assistants and crawlers what this website contains an
 
 ## Pages
 
-- [Home](https://www.arighnapharma.com/): company overview, focus areas and latest insights
-- [About Us](https://www.arighnapharma.com/about): company story, mission and approach
-- [Products](https://www.arighnapharma.com/products): product portfolio (brand, active ingredient, category, pack size)
-- [Beyond Business](https://www.arighnapharma.com/beyond-business): divisions, vision, objectives and community commitment
-- [Leadership Team](https://www.arighnapharma.com/team): the people leading the company
-- [Careers](https://www.arighnapharma.com/careers): open roles and how to apply
-- [Blogs](https://www.arighnapharma.com/blogs): articles and research insights
-- [Contact](https://www.arighnapharma.com/contact): enquiries and contact details
-- [Privacy Policy](https://www.arighnapharma.com/privacy-policy): how personal data is collected, used and protected
+- [Home](https://arighnapharma.com/): company overview, focus areas and latest insights
+- [About Us](https://arighnapharma.com/about): company story, mission and approach
+- [Products](https://arighnapharma.com/products): product portfolio (brand, active ingredient, category, pack size)
+- [Beyond Business](https://arighnapharma.com/beyond-business): divisions, vision, objectives and community commitment
+- [Leadership Team](https://arighnapharma.com/team): the people leading the company
+- [Careers](https://arighnapharma.com/careers): open roles and how to apply
+- [Blogs](https://arighnapharma.com/blogs): articles and research insights
+- [Contact](https://arighnapharma.com/contact): enquiries and contact details
+- [Privacy Policy](https://arighnapharma.com/privacy-policy): how personal data is collected, used and protected
 
 ## Contact
 
 - Email: info@arighnapharma.com
-- Website: https://www.arighnapharma.com
+- Website: https://arighnapharma.com
 
 ## Rules for agents
 
@@ -31,4 +31,4 @@ This file tells AI agents, assistants and crawlers what this website contains an
 - Do not submit the contact or job-application forms automatically, and do not send
   messages on a person's behalf without their explicit instruction.
 - Do not attempt to access non-public areas of the site.
-- Sitemap: https://www.arighnapharma.com/sitemap.xml
+- Sitemap: https://arighnapharma.com/sitemap.xml

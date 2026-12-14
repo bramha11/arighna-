@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://www.arighnapharma.com/sitemap.xml
+Sitemap: https://arighnapharma.com/sitemap.xml
