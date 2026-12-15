@@ -17,6 +17,7 @@ This file tells AI agents, assistants and crawlers what this website contains an
 - [Blogs](https://arighnapharma.com/blogs): articles and research insights
 - [Contact](https://arighnapharma.com/contact): enquiries and contact details
 - [Privacy Policy](https://arighnapharma.com/privacy-policy): how personal data is collected, used and protected
+- [Terms & Conditions](https://arighnapharma.com/terms-and-conditions): rules for using the website, product information disclaimer, careers and legal terms
 
 ## Contact
 

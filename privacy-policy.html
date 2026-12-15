@@ -44,6 +44,13 @@
     .policy a { color: #0493BB; font-weight: 600; }
     .policy a:hover { text-decoration: underline; }
     @media (min-width: 768px) { .policy h2 { font-size: 26px; } }
+    /* Numbered "On this page" list */
+    .policy .policy-toc { border-radius: 20px; background: #F8FAFC; border: 1px solid rgba(226,232,240,.8); padding: 22px 26px; margin: 28px 0 8px; }
+    .policy .policy-toc-title { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #002A5C; margin-bottom: 10px; }
+    .policy .policy-toc ol { list-style: decimal; padding-left: 1.4rem; margin: 0; }
+    .policy .policy-toc li { margin-bottom: 4px; break-inside: avoid; }
+    .policy .policy-toc a { font-weight: 500; }
+    @media (min-width: 768px) { .policy .policy-toc ol { columns: 2; column-gap: 40px; } }
   </style>
   <!-- Mobile / tablet responsive layer (desktop unaffected) -->
   <link rel="stylesheet" href="css/responsive.css">
@@ -153,7 +160,7 @@
         Privacy <span class="text-[#0493BB] font-semibold">Policy</span>
       </h1>
       <p class="t-lead text-[#475569]">
-        How Arighna Pharma Private Limited collects, uses and protects personal information when you visit and use this website.
+        What personal data we collect through this website, why we use it, who can see it and how to raise a request.
       </p>
     </div>
   </section>
@@ -165,92 +172,70 @@
   <section id="privacy-policy" data-anim="none" class="w-full pb-16 md:pb-24 px-6 lg:px-12 bg-white">
     <div class="policy max-w-[920px] mx-auto w-full">
 
-      <div class="rounded-[20px] bg-slate-50 border border-slate-200/80 px-6 py-5 mb-12 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 text-[15px]">
-        <p class="!mb-0"><span class="font-semibold text-[#002A5C]">Effective date:</span> <span class="text-[#475569]">14 December 2026</span></p>
+      <div class="rounded-[20px] bg-slate-50 border border-slate-200/80 px-6 py-5 mb-10 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6 text-[15px]">
+        <p class="!mb-0"><span class="font-semibold text-[#002A5C]">Effective date:</span> <span class="text-[#475569]">15 December 2026</span></p>
         <span class="hidden sm:block w-1 h-1 rounded-full bg-slate-300"></span>
-        <p class="!mb-0"><span class="font-semibold text-[#002A5C]">Version:</span> <span class="text-[#475569]">1.0</span></p>
+        <p class="!mb-0"><span class="font-semibold text-[#002A5C]">Version:</span> <span class="text-[#475569]">1.1</span></p>
       </div>
 
-      <h2 id="scope">1. Introduction and scope</h2>
-      <p>This Privacy Policy explains how Arighna Pharma Private Limited (“Company”, “we”, “us”, “our”) collects, uses, shares and protects personal data when you visit <a href="https://arighnapharma.com">arighnapharma.com</a> (“Website”), contact us through it or apply for a job through it. It applies to visitors, healthcare professionals, business partners, job applicants and anyone else who uses the Website. By using the Website or submitting information through it, you acknowledge this Policy. If you do not agree, please do not submit personal data through the Website.</p>
-      <p>This Policy covers the public Website only. Internal Company applications, such as ARIFORCE, are governed by their own terms and privacy notices.</p>
+      <p>Arighna Pharma Private Limited (“Arighna Pharma”, “we”, “us”) runs this website, <a href="https://arighnapharma.com">arighnapharma.com</a>. This policy explains what personal data we collect through the website, why we collect it, who can see it and how you can raise a request about it.</p>
 
-      <h2 id="information-we-collect">2. Information we collect</h2>
-      <p><strong>Information you give us.</strong> When you use the contact form, we collect your full name, email address, mobile number, city/state, subject and message. When you apply for a job, we collect your name, email address, the position applied for, your covering letter and your resume (PDF, DOC or DOCX, up to 5 MB), together with any personal details you choose to include in it.</p>
-      <p><strong>Information collected automatically.</strong> When you visit the Website, our servers and hosting provider may record technical information such as your IP address, browser type, device and operating system, the pages you visit, referring pages, and the date and time of your visit. This is used for security, troubleshooting and keeping the Website running reliably.</p>
-      <p>We do not ask for, and you should not submit, health information, medical records or details of any patient through the Website forms.</p>
+      <nav class="policy-toc" aria-label="On this page">
+        <p class="policy-toc-title">On this page</p>
+        <ol>
+          <li><a href="#who">Who this policy applies to</a></li>
+          <li><a href="#collect">Information we collect</a></li>
+          <li><a href="#why">Why we use it</a></li>
+          <li><a href="#who-sees">Who can see it</a></li>
+          <li><a href="#keep">How long we keep it</a></li>
+          <li><a href="#security">Security</a></li>
+          <li><a href="#requests">Your requests</a></li>
+          <li><a href="#changes">Changes</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ol>
+      </nav>
 
-      <h2 id="how-we-use">3. How we use your information</h2>
-      <p>We use personal data only for clear and legitimate purposes, including to:</p>
-      <ul>
-        <li>respond to your enquiries, requests and messages;</li>
-        <li>consider your job application, contact you about it and manage our recruitment process;</li>
-        <li>handle business, partnership, product and distribution enquiries;</li>
-        <li>operate, secure and improve the Website, and prevent spam, fraud and misuse;</li>
-        <li>comply with legal and regulatory obligations and protect our legal rights.</li>
-      </ul>
-      <p>We do not sell your personal data and we do not use it for automated decisions that significantly affect you.</p>
+      <h2 id="who">1. Who this policy applies to</h2>
+      <p>This policy covers everyone who visits the website, sends us a message through the contact form or applies for a job through the careers page, including healthcare professionals, business partners and job applicants.</p>
+      <p>The website is not a medical or patient-care service. Please do not send us patient medical records or any information that identifies a patient. Product information on the website is for general reference and is not medical advice. The website is not meant for children under 18, and we do not knowingly collect their personal data.</p>
+      <p>Internal Company applications such as ARIFORCE have their own privacy notice: <a href="https://ariforce.arighnapharma.com/privacy" target="_blank" rel="noopener">ARIFORCE privacy notice</a>.</p>
 
-      <h2 id="legal-basis">4. Consent and lawful use</h2>
-      <p>We process personal data in accordance with the Digital Personal Data Protection Act, 2023, the Information Technology Act, 2000 and other applicable Indian laws. When you submit a form, you provide your personal data voluntarily for the purpose stated on that form, and we process it on the basis of your consent or for other legitimate uses permitted by law. You may withdraw your consent at any time by contacting us (see section 15). Withdrawal does not affect processing already carried out, and we may then be unable to respond to your request or consider your application.</p>
+      <h2 id="collect">2. Information we collect</h2>
+      <p><strong>Contact form.</strong> Your full name, email address, mobile number, city and state, the subject and your message.</p>
+      <p><strong>Job applications.</strong> Your name, email address, the position you are applying for, your covering letter and your resume (PDF, DOC or DOCX), along with any details you choose to include in them.</p>
+      <p><strong>Technical records.</strong> When you visit, our hosting and security providers record technical information such as your IP address, browser, device type, the pages you open, the referring page and the date and time. We use it to keep the website secure and working.</p>
+      <p><strong>Browser storage.</strong> The home page stores one small item in your browser’s session storage so the opening animation is shown only once per visit. It is cleared when you close the tab. We do not use advertising or tracking cookies and we do not run analytics on the website.</p>
+      <p><strong>Content from other providers.</strong> To show the website, your browser loads fonts, scripts and 3D content from providers such as Google Fonts, cdnjs, jsDelivr, unpkg and Spline. These providers receive technical details such as your IP address and handle them under their own privacy policies.</p>
 
-      <h2 id="cookies">5. Cookies and similar technologies</h2>
-      <p>The Website does not use advertising or cross-site tracking cookies. It stores a small item in your browser’s session storage to remember that the opening animation has already been shown during your visit; this is cleared when you close the browser tab. Our hosting and security provider may set strictly necessary cookies to protect the Website against bots and attacks. You can block or delete cookies in your browser settings, although some features may then not work as intended.</p>
+      <h2 id="why">3. Why we use it</h2>
+      <p>We use personal data to reply to your enquiries, handle business, product and partnership requests, consider job applications and run our recruitment, keep the website secure, prevent spam and misuse, and meet our legal, tax and audit duties.</p>
+      <p>We do not sell personal data, we do not use it for advertising and we do not use it for automated decisions that significantly affect you.</p>
 
-      <h2 id="third-parties">6. Third-party services</h2>
-      <p>To display the Website, your browser loads fonts, styles, scripts and 3D content from trusted third-party providers, such as Google Fonts and content delivery networks (for example cdnjs, jsDelivr, unpkg and Spline). When this happens, these providers receive technical information such as your IP address and browser details, which they handle under their own privacy policies. The Website may also be hosted on, or delivered through, a cloud hosting and security provider.</p>
+      <h2 id="who-sees">4. Who can see it</h2>
+      <p>Only authorised Arighna Pharma staff who handle your enquiry or application can see what you send us. Our hosting, email and security providers process data only to run the website for us. We share personal data with advisers, auditors, regulators, courts or government authorities only when the law requires it or to protect our legal rights, and with a successor company if our business is lawfully reorganised or transferred.</p>
+      <p>Some of these providers may process data outside India. When that happens, we take reasonable steps to protect it as Indian law requires.</p>
 
-      <h2 id="sharing">7. Sharing and disclosure</h2>
-      <p>We share personal data only where necessary and only with:</p>
-      <ul>
-        <li>authorised Company personnel who need it to handle your enquiry or application;</li>
-        <li>service providers who host, secure or operate the Website and email for us, under appropriate confidentiality and data-protection obligations;</li>
-        <li>professional advisers, auditors, regulators, courts or government authorities where required by law or to protect our legal rights;</li>
-        <li>a successor entity in the event of a lawful merger, acquisition or business reorganisation.</li>
-      </ul>
+      <h2 id="keep">5. How long we keep it</h2>
+      <p>We keep contact enquiries for as long as we need them to reply and follow up. Job applications and resumes are usually kept for up to 24 months after recruitment ends, so we can consider you for future openings, unless you ask us to delete them sooner or you join the Company. Some records are kept longer where the law requires it. Records we no longer need are deleted or access to them is restricted.</p>
 
-      <h2 id="transfers">8. Storage and transfer</h2>
-      <p>Personal data is stored on secure servers. Some of our service providers may process data outside India. Where this happens, we take reasonable steps to ensure it is protected and transferred in accordance with applicable Indian law.</p>
+      <h2 id="security">6. Security</h2>
+      <p>The website uses encrypted (HTTPS) connections. Access to enquiries and applications is limited to authorised staff with password-protected accounts, and resumes are stored privately, not on public web pages. No system is completely secure, so please do not send sensitive personal information by ordinary email unless we ask for it through a secure channel.</p>
 
-      <h2 id="retention">9. Data retention</h2>
-      <p>We keep personal data only for as long as needed for the purpose for which it was collected, or as required by law. Contact enquiries are kept for as long as needed to respond and follow up. Job applications and resumes are generally kept for up to 24 months after the recruitment process ends so that we can consider you for future openings, unless you ask us to delete them sooner or you join the Company. Data is then deleted or anonymised securely.</p>
+      <h2 id="requests">7. Your requests</h2>
+      <p>You can ask us what personal data we hold about you, ask us to correct or update it, ask us to delete it, withdraw your consent, nominate someone to act for you, or raise a grievance. Email <a href="mailto:info@arighnapharma.com">info@arighnapharma.com</a>. We may need to confirm your identity first.</p>
+      <p>We handle your rights under the Digital Personal Data Protection Act, 2023 and the Information Technology Act, 2000 as those laws require. If your grievance is not resolved, you may approach the Data Protection Board of India. Records that the law requires us to keep are not deleted on request.</p>
 
-      <h2 id="security">10. Security</h2>
-      <p>We use reasonable technical and organisational safeguards to protect personal data, including encrypted (HTTPS) connections, restricted and password-protected administrative access, private storage of resumes that is not publicly accessible, and limiting access to authorised personnel. No method of transmission or storage is completely secure, so we cannot guarantee absolute security. Please do not send sensitive information by ordinary email unless we ask for it through a secure channel.</p>
+      <h2 id="changes">8. Changes</h2>
+      <p>We may update this policy when the website, our practices or the law change. The latest version and its effective date are always on this page. If a change needs your fresh consent, we will ask for it.</p>
 
-      <h2 id="your-rights">11. Your rights</h2>
-      <p>Subject to applicable law, you have the right to:</p>
-      <ul>
-        <li>request a summary of the personal data we hold about you and how it is processed;</li>
-        <li>request correction, completion or updating of inaccurate or incomplete data;</li>
-        <li>request erasure of your personal data when it is no longer required;</li>
-        <li>withdraw consent that you have given;</li>
-        <li>nominate another person to exercise your rights in the event of death or incapacity;</li>
-        <li>raise a grievance with us, and if it is not resolved, with the Data Protection Board of India.</li>
-      </ul>
-      <p>To exercise these rights, contact us using the details in section 15. We may need to verify your identity before acting on your request.</p>
-
-      <h2 id="children">12. Children</h2>
-      <p>The Website is not intended for children under 18 years of age. We do not knowingly collect personal data from children. If you believe a child has provided us with personal data, please contact us and we will delete it.</p>
-
-      <h2 id="medical">13. Medical information</h2>
-      <p>Information about our products on the Website is provided for general reference and for healthcare professionals. It is not medical advice and should not replace consultation with a qualified healthcare professional.</p>
-
-      <h2 id="changes">14. Changes to this Policy</h2>
-      <p>We may update this Policy from time to time to reflect changes to the Website, our practices or applicable law. The latest version and its effective date will always be available on this page. Where required by law, we will notify you or seek your consent again.</p>
-
-      <h2 id="contact">15. Contact and grievance officer</h2>
-      <p>For questions about this Policy, to exercise your rights or to raise a grievance, please contact:</p>
+      <h2 id="contact">9. Contact</h2>
       <div class="rounded-[20px] bg-slate-50 border border-slate-200/80 px-6 py-5 my-6 text-[15px] leading-relaxed">
         <p class="font-semibold text-[#002A5C] !mb-1">Arighna Pharma Private Limited</p>
-        <p class="!mb-1">Privacy / Grievance Contact</p>
+        <p class="!mb-1">Privacy and grievance contact</p>
         <p class="!mb-1">Email: <a href="mailto:info@arighnapharma.com">info@arighnapharma.com</a></p>
         <p class="!mb-0">Address: PL-5-B, 11/1, Sector 1, New Panvel (West), Mumbai, Maharashtra – 410206, India</p>
       </div>
-      <p>We will acknowledge your request and respond within the time required by applicable law.</p>
-
-      <h2 id="governing-law">16. Governing law</h2>
-      <p>This Policy is governed by the laws of India. Subject to mandatory legal requirements, courts of competent jurisdiction at Mumbai, Maharashtra, India shall have jurisdiction over any disputes arising from it.</p>
+      <p>See also our <a href="terms-and-conditions.html">Terms &amp; Conditions</a>.</p>
 
     </div>
   </section>
@@ -405,7 +390,7 @@
       <div class="flex items-center gap-6">
         <a href="privacy-policy.html" class="hover:text-[#0493BB] transition-colors duration-200">Privacy Policy</a>
         <span class="w-1 h-1 rounded-full bg-white/30"></span>
-        <a href="#terms-and-conditions" class="hover:text-[#0493BB] transition-colors duration-200">Terms & Conditions</a>
+        <a href="terms-and-conditions.html" class="hover:text-[#0493BB] transition-colors duration-200">Terms & Conditions</a>
       </div>
 
     </div>
