@@ -585,10 +585,16 @@
     let isUserInteracting = false;
     let resumeTimeout = null;
 
+    // only auto-rotate while the carousel is on screen (no hidden work while scrolling)
+    let stageVisible = true;
+    if (window.IntersectionObserver) {
+      new IntersectionObserver((entries) => { stageVisible = entries[0].isIntersecting; }).observe(stage);
+    }
+
     function startAutoRotation() {
       if (autoInterval) clearInterval(autoInterval);
       autoInterval = setInterval(() => {
-        if (!isUserInteracting) {
+        if (!isUserInteracting && stageVisible && !document.hidden) {
           rotateNext();
         }
       }, 3200);
@@ -671,10 +677,6 @@
     <!-- HEADER: heading (left) + description and link (right) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-16 items-end mb-10 lg:mb-14">
       <div class="lg:col-span-7">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 text-[#0493BB] text-[14px] font-medium mb-4">
-          <span class="w-2 h-2 rounded-full bg-[#0493BB]"></span>
-          <span>Our Focus Areas</span>
-        </div>
         <h2 class="t-section text-[#002A5C]">
           Targeted <span class="text-[#0493BB] font-semibold">CNS innovations</span> &amp; complete healthcare portfolio.
         </h2>
@@ -842,10 +844,6 @@
     <!-- HEADER: heading (left) + description (right) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-16 items-end mb-10 lg:mb-16">
       <div class="lg:col-span-7">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 text-[#0493BB] text-[14px] font-medium mb-4">
-          <span class="w-2 h-2 rounded-full bg-[#0493BB]"></span>
-          <span>Our Vision</span>
-        </div>
         <h2 class="t-section text-[#002A5C]">
           To be a trusted and innovative pharmaceutical company, improving lives through <span class="text-[#0493BB] font-semibold">better health.</span>
         </h2>
@@ -1004,11 +1002,6 @@
     <!-- TOP HEADER AREA: heading (left) + description (right) on desktop, stacked below lg -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-16 items-end mb-12">
       <div class="lg:col-span-7">
-        <!-- Pill Tag -->
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 text-[#0493BB] text-[14px] font-medium mb-4">
-          <span class="w-2 h-2 rounded-full bg-[#0493BB]"></span>
-          <span>Geographic Vision</span>
-        </div>
 
         <!-- Main Heading -->
         <h2 class="t-section text-[#002A5C]">
@@ -1495,10 +1488,6 @@
     <!-- HEADER: heading (left) + description (right) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-16 items-end mb-10 lg:mb-16">
       <div class="lg:col-span-7">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 text-[#0493BB] text-[14px] font-medium mb-4">
-          <span class="w-2 h-2 rounded-full bg-[#0493BB]"></span>
-          <span>Our Commitment to Society</span>
-        </div>
         <h2 class="t-section text-[#002A5C]">
           Healthier communities. <br class="hidden sm:inline" />
           <span class="text-[#0493BB] font-semibold">A brighter future.</span>
@@ -1576,11 +1565,6 @@
       <!-- LEFT COLUMN: STICKY AT TOP: 0 -->
       <div class="lg:col-span-5 flex flex-col pt-0 mt-0 lg:sticky lg:top-0">
         
-        <!-- Pill Tag -->
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 text-[#0493BB] text-[14px] font-medium mb-4 w-fit mt-0">
-          <span class="w-2 h-2 rounded-full bg-[#0493BB]"></span>
-          <span>Frequently asked questions</span>
-        </div>
 
         <!-- Short 2-Line Heading -->
         <h2 class="t-section text-[#002A5C] mb-5">

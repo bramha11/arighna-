@@ -20,6 +20,14 @@ const config = {
   adminRoot: path.join(__dirname, "..", "admin"),             // admin panel files
   uploadRoot: path.join(__dirname, "..", env.UPLOAD_DIR || "uploads"),
 };
+// Cloud MySQL hosts (Aiven, TiDB Cloud, ...) only accept encrypted connections.
+//   DB_SSL=true      -> connect over TLS and verify the server certificate
+//   DB_SSL_CA=...    -> the host's CA certificate (paste the whole PEM text;
+//                       written on one line with \n between lines is fine too)
+if (/^(1|true|yes|required)$/i.test(env.DB_SSL || "")) {
+  config.db.ssl = { rejectUnauthorized: true, minVersion: "TLSv1.2" };
+  if (env.DB_SSL_CA) config.db.ssl.ca = env.DB_SSL_CA.replace(/\\n/g, "\n");
+}
 config.publicUploads = path.join(config.uploadRoot, "public");   // blog images (served to visitors)
 config.privateUploads = path.join(config.uploadRoot, "private"); // resumes (admin only)
 

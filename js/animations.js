@@ -6,7 +6,7 @@
      view and softly fade out as they leave (both directions).
 
    Elements are picked up automatically, by type:
-     heading  (h1/h2)          blur + rise
+     heading  (h1/h2)          rise (page hero h1: blur + rise, once at load)
      text     (p, h3, lists…)  rise
      pop      (pills, buttons) small rise + scale
      card     (bg + border + rounded + padding boxes)   rise, staggered
@@ -78,7 +78,7 @@
 
   // Hidden ("from") state for each type
   var FROM = {
-    heading: { opacity: 0, y: 44, filter: "blur(8px)" },
+    heading: { opacity: 0, y: 44 },
     text:    { opacity: 0, y: 26 },
     pop:     { opacity: 0, y: 18, scale: 0.94 },
     card:    { opacity: 0, y: 54 },
@@ -86,10 +86,10 @@
     block:   { opacity: 0, y: 48 }
   };
   // Visible state (shared)
-  var SHOWN = { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" };
+  var SHOWN = { opacity: 1, y: 0, scale: 1 };
   // State when an element scrolls out of the TOP of the screen
   var GONE_UP = {
-    heading: { opacity: 0, y: -30, filter: "blur(6px)" },
+    heading: { opacity: 0, y: -30 },
     text:    { opacity: 0, y: -20 },
     pop:     { opacity: 0, y: -14, scale: 0.97 },
     card:    { opacity: 0, y: -36 },
@@ -176,8 +176,9 @@
   function resumeCss(els) { els.forEach(function (el) { el.style.transition = ""; }); }
 
   function kindOf(el) { return el._animKind; }
-  // Per-element values for opacity / y / scale. `filter` (blur) is handled
-  // separately and only on headings so Tailwind drop-shadow filters survive.
+  // Per-element values for opacity / y / scale. No `filter` in scroll reveals:
+  // animating blur repainted every heading each frame and was the main cause
+  // of scroll stutter (it also kept Tailwind drop-shadow filters intact).
   function vals(map, extra) {
     var o = {};
     ["opacity", "y", "scale"].forEach(function (p) {
@@ -326,10 +327,6 @@
       return r.top < window.innerHeight * 0.9 && r.bottom > 0;
     }
 
-    function headings(batch) {
-      return batch.filter(function (el) { return el._animKind === "heading"; });
-    }
-
     function show(batch) {
       pauseCss(batch);
       gsap.to(batch, {
@@ -340,13 +337,6 @@
         overwrite: "auto",
         onComplete: function () { resumeCss(batch); }
       });
-      var hs = headings(batch);
-      if (hs.length) {
-        gsap.to(hs, {
-          filter: "blur(0px)", duration: 1, ease: "power3.out", stagger: 0.09, overwrite: "auto",
-          onComplete: function () { gsap.set(hs, { clearProps: "filter" }); }
-        });
-      }
       var imgs = innerImgs(batch);
       if (imgs.length) {
         pauseCss(imgs);
@@ -365,10 +355,6 @@
         stagger: 0.04,
         overwrite: "auto"
       }));
-      var hs = headings(batch);
-      if (hs.length) {
-        gsap.to(hs, { filter: map.heading.filter, duration: 0.6, ease: "power2.inOut", overwrite: "auto" });
-      }
     }
 
     ScrollTrigger.batch(els, {

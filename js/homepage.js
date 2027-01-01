@@ -4,6 +4,15 @@ document.addEventListener("DOMContentLoaded", () => {
   if (video) {
     video.muted = true;
     video.play().catch((error) => console.warn("Autoplay prevented:", error));
+    // stop decoding the video while it is off screen (saves CPU/GPU while scrolling)
+    if (window.IntersectionObserver) {
+      new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) { if (video.paused) video.play().catch(() => {}); }
+          else if (!video.paused) video.pause();
+        });
+      }, { rootMargin: "200px 0px" }).observe(video);
+    }
   }
 
   // ==========================================
@@ -354,17 +363,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // 3. CONTINUOUS PROGRESS TRAIN LOOP
     const masterSequence = gsap.timeline({ paused: true, repeat: -1 });
+    // fill via scaleX (GPU) instead of width, which re-laid out the page every frame
+    gsap.set(progressBar, { width: "100%", scaleX: 0, transformOrigin: "0% 50%" });
 
     stackedCards.forEach((_, idx) => {
       const nextIdx = (idx + 1) % stackedCards.length;
 
       masterSequence.to(progressBar, {
-        width: `${((idx + 1) / stackedCards.length) * 100}%`,
+        scaleX: (idx + 1) / stackedCards.length,
         duration: CARD_DURATION,
         ease: "none",
         onComplete: () => {
           if (idx === stackedCards.length - 1) {
-            gsap.set(progressBar, { width: "0%" });
+            gsap.set(progressBar, { scaleX: 0 });
           }
           transitionToNextCard(nextIdx);
         }
@@ -409,10 +420,17 @@ document.addEventListener("DOMContentLoaded", () => {
       trackGrid.appendChild(clone);
     });
     const firstClone = trackGrid.children[originals.length];
-    const setWidth = () => firstClone.offsetLeft - originals[0].offsetLeft;
+    // measure the set width once (and again on resize) instead of every frame:
+    // reading offsetLeft inside the animation loop forced a layout per frame
+    let setW = 0;
+    const measure = () => { setW = firstClone.offsetLeft - originals[0].offsetLeft; };
+    measure();
+    window.addEventListener("resize", measure, { passive: true });
+    window.addEventListener("load", measure, { once: true });
+    if (window.ResizeObserver) new ResizeObserver(measure).observe(trackGrid);
     let offset = 0;
     const render = () => {
-      const w = setWidth();
+      const w = setW;
       if (!w) return;
       offset = ((offset % w) + w) % w; // wrap within one set → endless loop
       trackGrid.style.transform = "translate3d(" + (-offset) + "px,0,0)";
