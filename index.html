@@ -15,86 +15,116 @@
   <meta property="og:url" content="https://arighnapharma.com/" />
   <meta property="og:image" content="https://arighnapharma.com/assets/Photos/logo-full.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <!-- Intro loader: decide before anything paints (once per session; ?intro forces it) -->
+  <!-- "New identity" intro popup: decide before anything paints (once per session; ?intro forces it) -->
   <script>
     (function () {
       var r = document.documentElement, show = true;
-      try { show = /[?&]intro/.test(location.search) || !sessionStorage.getItem("arighnaIntroSeen"); } catch (e) {}
+      try { show = /[?&]intro/.test(location.search) || !sessionStorage.getItem("arighnaIntroSeen"); } catch (e) {}
       r.classList.add(show ? "is-loading" : "loader-done");
     })();
   </script>
   <style>
     html.is-loading, html.is-loading body { overflow: hidden !important; }
-    html.loader-done #site-loader { display: none !important; }
-    /* The intro runs on CSS animations (transform/opacity only), so the browser
-       plays it on the compositor and it stays smooth while the page is still
-       being built behind it. js/loader.js only starts it and lifts it away. */
-    #site-loader {
+    html.loader-done #intro-popup { display: none !important; }
+    /* The whole sequence is CSS animation, so it stays smooth while the page
+       builds behind it. js/loader.js only starts it and handles closing.
+       Timeline: 0s old logo in · 1.4s arrow · 2.2s new logo in · 4.8-5.4s old
+       logo + arrow out, new logo slides into its place · 6.8s new logo flies
+       up into the header · 8.2s message fades in. */
+    #intro-popup {
       position: fixed; inset: 0; z-index: 9999;
-      background: #FFFFFF;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 44px;
-      will-change: transform;
-      transition: transform .85s cubic-bezier(.76,0,.24,1) .15s;
+      display: flex; align-items: center; justify-content: center; padding: 0 8px;
+      font-family: "Plus Jakarta Sans", sans-serif;
     }
-    #site-loader .sl-stage {
-      position: relative;
-      width: min(340px, 72vw); height: min(250px, 53vw);
-      perspective: 900px;
-      transition: transform .45s cubic-bezier(.55,0,1,.45), opacity .45s cubic-bezier(.55,0,1,.45);
+    #intro-popup .ni-backdrop { position: absolute; inset: 0; background: rgba(0, 12, 30, .6); opacity: 0; animation: ni-fade .5s ease forwards; }
+    #intro-popup .ni-panel {
+      position: relative; width: 100%; max-width: 1024px; min-height: 500px; max-height: 660px; height: calc(100vh - 48px);
+      background: #FFFFFF; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: 0 30px 80px rgba(0, 20, 50, .35);
+      opacity: 0; transform: translate3d(0, 16px, 0) scale(.98); animation: ni-panel-in .5s cubic-bezier(.22,1,.36,1) forwards;
     }
-    #site-loader .sl-old, #site-loader .sl-new {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: contain;
-      backface-visibility: hidden; -webkit-backface-visibility: hidden;
-      opacity: 0; will-change: transform, opacity;
-    }
-    #site-loader .sl-old { padding: 6% 0; }   /* the round mark reads a little smaller than the wide new logo */
-    #site-loader .sl-ring {
-      position: absolute; left: 50%; top: 50%;
-      width: 160px; height: 160px; margin: -80px 0 0 -80px;
-      border-radius: 50%; border: 2px solid #0493BB; opacity: 0; pointer-events: none;
-    }
-    #site-loader .sl-bar { width: min(200px, 48vw); height: 2px; border-radius: 2px; background: #E2E8F0; overflow: hidden; transition: opacity .3s ease; }
-    #site-loader .sl-bar span { display: block; width: 100%; height: 100%; background: #0493BB; transform: scaleX(0); transform-origin: left center; }
+    #intro-popup.ni-out { transition: opacity .45s ease; opacity: 0; }
+    #intro-popup.ni-out .ni-panel { transition: transform .45s ease; transform: translate3d(0, 12px, 0) scale(.98); }
 
-    /* progress line moves from the first frame; if the page needs longer it keeps creeping */
-    html.is-loading #site-loader .sl-bar span { animation: sl-bar 2.4s cubic-bezier(.33,0,.2,1) both, sl-bar-creep 9s linear 2.4s forwards; }
-    /* 1. old logo in  2. turns away edge-on  3. new logo turns in with a ring pulse */
-    #site-loader.sl-play .sl-old  { animation: sl-old 1.55s both; }
-    #site-loader.sl-play .sl-new  { animation: sl-new .7s cubic-bezier(.34,1.45,.64,1) 1.5s both, sl-breathe 1.5s ease-in-out 2.3s infinite alternate; }
-    #site-loader.sl-play .sl-ring { animation: sl-ring 1.1s cubic-bezier(.22,.61,.36,1) 1.45s both; }
-    /* 4. lift away like a curtain */
-    #site-loader.sl-exit { transform: translate3d(0,-100%,0); }
-    #site-loader.sl-exit .sl-stage { transform: translate3d(0,-24px,0); opacity: 0; }
-    #site-loader.sl-exit .sl-bar { opacity: 0; }
+    /* ---- logo stage ---- */
+    #intro-popup .ni-stage { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+    #intro-popup .ni-old, #intro-popup .ni-new, #intro-popup .ni-arrow { position: absolute; top: 50%; left: 50%; opacity: 0; }
+    #intro-popup .ni-old { width: 150px; height: auto; transform: translate(-50%, -50%) translateX(-200px); }
+    #intro-popup .ni-arrow { width: 44px; height: 32px; margin: -16px 0 0 -22px; color: #0493BB; }
+    #intro-popup .ni-arrow svg { width: 100%; height: 100%; display: block; }
+    #intro-popup .ni-new { width: 210px; height: 158px; transform: translate(-50%, -50%) translateX(200px); }
+    #intro-popup .ni-new img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    #intro-popup .ni-new .ni-new-wide { opacity: 0; }
 
-    @keyframes sl-bar       { from { transform: scaleX(0); } to { transform: scaleX(.85); } }
-    @keyframes sl-bar-creep { from { transform: scaleX(.85); } to { transform: scaleX(.97); } }
-    @keyframes sl-old {
-      0%   { opacity: 0; transform: scale(.86); animation-timing-function: cubic-bezier(.22,1,.36,1); }
-      45%  { opacity: 1; transform: scale(1); }
-      71%  { opacity: 1; transform: rotateY(0deg) scale(1); animation-timing-function: cubic-bezier(.55,0,1,.45); }
-      99%  { opacity: 1; transform: rotateY(90deg) scale(.92); }
-      100% { opacity: 0; transform: rotateY(90deg) scale(.92); }
+    #intro-popup.ni-play .ni-old   { animation: ni-fade 1.2s ease forwards, ni-out .8s ease 4.8s forwards; }
+    #intro-popup.ni-play .ni-arrow { animation: ni-arrow-in .6s ease 1.4s forwards, ni-out .6s ease 5.4s forwards; }
+    #intro-popup.ni-play .ni-new   { animation: ni-new-in 1.2s ease 2.2s forwards, ni-new-to-old 1.2s ease 5.4s forwards, ni-new-to-header 1.4s ease 6.8s forwards; }
+    #intro-popup.ni-play .ni-new-tall { animation: ni-out .35s ease 6.8s forwards; }
+    #intro-popup.ni-play .ni-new-wide { animation: ni-fade .45s ease 7.05s forwards; }
+    #intro-popup.ni-play .ni-layout { animation: ni-fade 1s ease 8.2s forwards; }
+
+    /* ---- message (header + body) ---- */
+    #intro-popup .ni-layout { position: relative; z-index: 3; display: flex; flex-direction: column; flex: 1; min-height: 0; opacity: 0; }
+    #intro-popup .ni-head { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 20px 28px 34px; background: #FFFFFF; }
+    #intro-popup .ni-head-logo { height: 44px; width: auto; display: block; }
+    #intro-popup .ni-close {
+      width: 40px; height: 40px; border-radius: 50%; border: 0; background: transparent; color: #002A5C; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; transition: background .2s ease;
     }
-    @keyframes sl-new  { from { opacity: 1; transform: rotateY(-90deg) scale(.96); } to { opacity: 1; transform: rotateY(0deg) scale(1); } }
-    /* while the page finishes loading, the new logo breathes gently instead of sitting still */
-    @keyframes sl-breathe { from { transform: scale(1); } to { transform: scale(1.035); } }
-    @keyframes sl-ring { from { opacity: .55; transform: scale(.4); } to { opacity: 0; transform: scale(2.6); } }
-    @keyframes sl-fade-in  { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes sl-fade-out { from { opacity: 1; } to { opacity: 0; } }
+    #intro-popup .ni-close:hover { background: #EEF6FA; }
+    #intro-popup .ni-close:focus-visible { outline: 2px solid #0493BB; outline-offset: 2px; }
+    #intro-popup .ni-stripe { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 22px; display: block; color: #0493BB; }
+    #intro-popup .ni-body { flex: 1; min-height: 0; background: linear-gradient(135deg, #0A3A72 0%, #001633 100%); padding: 36px 32px 28px; display: flex; }
+    #intro-popup .ni-scroll { overflow-y: auto; padding-right: 8px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.35) transparent; }
+    #intro-popup .ni-scroll h2 { color: #FFFFFF; font-size: 24px; line-height: 1.2; font-weight: 700; margin: 0 0 22px; }
+    #intro-popup .ni-scroll p { color: rgba(255,255,255,.92); font-size: 17px; line-height: 1.6; margin: 0 0 20px; }
+    #intro-popup .ni-scroll p strong { color: #FFFFFF; font-weight: 700; }
+    #intro-popup .ni-scroll p:last-child { margin-bottom: 0; }
 
+    @keyframes ni-fade { to { opacity: 1; } }
+    @keyframes ni-out  { to { opacity: 0; } }
+    @keyframes ni-panel-in { to { opacity: 1; transform: none; } }
+    @keyframes ni-arrow-in { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes ni-new-in   { from { opacity: 0; transform: translate(-50%, -50%) translateX(150px); } to { opacity: 1; transform: translate(-50%, -50%) translateX(200px); } }
+    @keyframes ni-new-to-old { from { opacity: 1; transform: translate(-50%, -50%) translateX(200px); } to { opacity: 1; transform: translate(-50%, -50%) translateX(-200px); } }
+    /* lands exactly on the header logo (44px tall, 20px/28px from the corner) */
+    @keyframes ni-new-to-header {
+      from { opacity: 1; top: 50%; left: 50%; width: 210px; height: 158px; transform: translate(-50%, -50%) translateX(-200px); }
+      to   { opacity: 1; top: 20px; left: 28px; width: 256px; height: 44px; transform: none; }
+    }
+
+    /* phones: the logos stack vertically and the arrow points down */
+    @media (max-width: 767px) {
+      #intro-popup .ni-panel { min-height: 0; height: calc(100vh - 32px); max-height: 640px; }
+      #intro-popup .ni-old { width: 110px; transform: translate(-50%, -50%) translateY(-130px); }
+      #intro-popup .ni-arrow { transform: rotate(90deg); }
+      #intro-popup .ni-new { width: 160px; height: 120px; transform: translate(-50%, -50%) translateY(130px); }
+      #intro-popup.ni-play .ni-arrow { animation-name: ni-arrow-in-m, ni-out; }
+      #intro-popup.ni-play .ni-new { animation-name: ni-new-in-m, ni-new-to-old-m, ni-new-to-header-m; }
+      #intro-popup .ni-head { padding: 16px 20px 30px; }
+      #intro-popup .ni-head-logo { height: 32px; }
+      #intro-popup .ni-stripe { height: 18px; }
+      #intro-popup .ni-body { padding: 28px 20px 20px; }
+      #intro-popup .ni-scroll h2 { font-size: 21px; margin-bottom: 18px; }
+      #intro-popup .ni-scroll p { font-size: 15.5px; margin-bottom: 16px; }
+      @keyframes ni-arrow-in-m { from { opacity: 0; transform: rotate(90deg) translateX(-30px); } to { opacity: 1; transform: rotate(90deg) translateX(0); } }
+      @keyframes ni-new-in-m   { from { opacity: 0; transform: translate(-50%, -50%) translateY(150px); } to { opacity: 1; transform: translate(-50%, -50%) translateY(130px); } }
+      @keyframes ni-new-to-old-m { from { opacity: 1; transform: translate(-50%, -50%) translateY(130px); } to { opacity: 1; transform: translate(-50%, -50%) translateY(-130px); } }
+      @keyframes ni-new-to-header-m {
+        from { opacity: 1; top: 50%; left: 50%; width: 160px; height: 120px; transform: translate(-50%, -50%) translateY(-130px); }
+        to   { opacity: 1; top: 16px; left: 20px; width: 186px; height: 32px; transform: none; }
+      }
+    }
     @media (prefers-reduced-motion: reduce) {
-      #site-loader.sl-play .sl-old  { animation: sl-fade-in .3s both, sl-fade-out .3s .9s forwards; }
-      #site-loader.sl-play .sl-new  { animation: sl-fade-in .3s .9s both; }
-      #site-loader.sl-play .sl-ring { animation: none; }
-      #site-loader { transition: opacity .4s ease; }
-      #site-loader.sl-exit { transform: none; opacity: 0; }
+      #intro-popup .ni-backdrop, #intro-popup .ni-panel { animation-duration: .01s; }
+      #intro-popup.ni-play .ni-stage { display: none; }
+      #intro-popup.ni-play .ni-layout { animation: ni-fade .3s ease forwards; }
     }
   </style>
-  <!-- intro logos: fetch first, they are the first thing on screen -->
+  <!-- intro popup logos: fetch first, they are the first thing on screen -->
   <link rel="preload" as="image" href="assets/Photos/oldlogo-intro.png" fetchpriority="high">
   <link rel="preload" as="image" href="assets/Photos/newlogo-intro.png" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/Photos/logo-horizontal.png">
   <title>Arighna Pharma | CNS &amp; Neuro-Psychiatry Medicines, India</title>
   <link rel="icon" type="image/png" href="assets/Photos/logo-mark.png" />
   <link rel="apple-touch-icon" href="assets/Photos/logo-mark.png" />
@@ -245,17 +275,42 @@
 <body class="bg-white text-pharma-navy font-sans antialiased selection:bg-pharma-blue selection:text-white flex flex-col items-center">
 
 <!-- ==========================================
-      INTRO LOADER: old logo transforms into the new logo (js/loader.js)
+      INTRO POPUP: "Introducing our new identity" (old logo → new logo), js/loader.js
 =========================================== -->
-<div id="site-loader" aria-hidden="true" data-anim="none">
-  <div class="sl-stage">
-    <span class="sl-ring"></span>
-    <img class="sl-old" src="assets/Photos/oldlogo-intro.png" alt="" width="486" height="520" fetchpriority="high" />
-    <img class="sl-new" src="assets/Photos/newlogo-intro.png" alt="" width="699" height="520" fetchpriority="high" />
+<div id="intro-popup" role="dialog" aria-modal="true" aria-labelledby="ni-title" data-anim="none">
+  <div class="ni-backdrop" data-ni-close></div>
+  <div class="ni-panel">
+    <div class="ni-stage" aria-hidden="true">
+      <img class="ni-old" src="assets/Photos/oldlogo-intro.png" alt="" width="486" height="520" fetchpriority="high" />
+      <span class="ni-arrow"><svg viewBox="0 0 44 32" fill="none"><path d="M2 16h38M28 4l12 12-12 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="ni-new">
+        <img class="ni-new-tall" src="assets/Photos/newlogo-intro.png" alt="" width="699" height="520" fetchpriority="high" />
+        <img class="ni-new-wide" src="assets/Photos/logo-horizontal.png" alt="" width="988" height="170" />
+      </span>
+    </div>
+    <div class="ni-layout">
+      <header class="ni-head">
+        <img class="ni-head-logo" src="assets/Photos/logo-horizontal.png" alt="Arighna Pharma" width="988" height="170" />
+        <button type="button" class="ni-close" aria-label="Close" data-ni-close>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
+        <svg class="ni-stripe" viewBox="0 0 1000 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 11h212c14 0 18-11 32-11h756v11H256c-14 0-18 11-32 11H0z" fill="currentColor"/></svg>
+      </header>
+      <div class="ni-body">
+        <div class="ni-scroll">
+          <h2 id="ni-title">Introducing Our New Identity</h2>
+          <p>Arighna Pharma was founded with a clear objective: to build a healthcare organisation that combines scientific excellence, uncompromising quality and patient-centric values.</p>
+          <p>That purpose has shaped everything we do, from our strong focus on Neuro-Psychiatry and General Medicine to our commitment to improving access to quality, affordable healthcare across India.</p>
+          <p>As we have grown, we wanted an identity that reflects who we are today and the future we are building.</p>
+          <p><strong>Our new logo is a considered evolution of that thinking.</strong></p>
+          <p>Its modern, capsule-inspired form reflects our roots in medicine and our drive to keep moving forward, while our promise stays the same: Innovating Health, Empowering Life.</p>
+          <p>This is not a change in direction. It is a clearer expression of who we are, and of how we will continue to serve patients, doctors and partners.</p>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="sl-bar"><span></span></div>
 </div>
-<!-- Intro starts right away; it does not wait for the libraries below -->
+<!-- Intro popup starts right away; it does not wait for the libraries below -->
 <script src="js/loader.js"></script>
 <!-- Libraries (loaded here, not in <head>, so the page can paint first) -->
 <script src="https://unpkg.com/lucide@1.91.0/dist/umd/lucide.min.js"></script>
