@@ -26,11 +26,9 @@
   <style>
     html.is-loading, html.is-loading body { overflow: hidden !important; }
     html.loader-done #intro-popup { display: none !important; }
-    /* The whole sequence is CSS animation, so it stays smooth while the page
-       builds behind it. js/loader.js only starts it and handles closing.
-       Timeline: 0s old logo in · 1.4s arrow · 2.2s new logo in · 4.8-5.4s old
-       logo + arrow out, new logo slides into its place · 6.8s new logo flies
-       up into the header · 8.2s message fades in. */
+    /* Styles and start positions only. js/loader.js plays the logo sequence
+       (transform + opacity only, so it runs on the GPU and stays smooth while
+       the page loads behind it) and handles closing. About 4s in total. */
     #intro-popup {
       position: fixed; inset: 0; z-index: 9999;
       display: flex; align-items: center; justify-content: center; padding: 0 8px;
@@ -46,22 +44,18 @@
     #intro-popup.ni-out { transition: opacity .45s ease; opacity: 0; }
     #intro-popup.ni-out .ni-panel { transition: transform .45s ease; transform: translate3d(0, 12px, 0) scale(.98); }
 
-    /* ---- logo stage ---- */
+    /* ---- logo stage (positions only; js/loader.js animates transform + opacity,
+       which the browser runs on the GPU, so page loading cannot make it stutter) ---- */
     #intro-popup .ni-stage { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-    #intro-popup .ni-old, #intro-popup .ni-new, #intro-popup .ni-arrow { position: absolute; top: 50%; left: 50%; opacity: 0; }
-    #intro-popup .ni-old { width: 150px; height: auto; transform: translate(-50%, -50%) translateX(-200px); }
-    #intro-popup .ni-arrow { width: 44px; height: 32px; margin: -16px 0 0 -22px; color: #0493BB; }
+    #intro-popup .ni-old, #intro-popup .ni-new, #intro-popup .ni-arrow, #intro-popup .ni-wide {
+      position: absolute; opacity: 0; will-change: transform, opacity; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    }
+    #intro-popup .ni-old   { top: 50%; left: 50%; width: 150px; height: 160px; margin: -80px 0 0 -75px; }
+    #intro-popup .ni-new   { top: 50%; left: 50%; width: 210px; height: 156px; margin: -78px 0 0 -105px; }
+    #intro-popup .ni-arrow { top: 50%; left: 50%; width: 44px; height: 32px; margin: -16px 0 0 -22px; color: #0493BB; }
     #intro-popup .ni-arrow svg { width: 100%; height: 100%; display: block; }
-    #intro-popup .ni-new { width: 210px; height: 158px; transform: translate(-50%, -50%) translateX(200px); }
-    #intro-popup .ni-new img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-    #intro-popup .ni-new .ni-new-wide { opacity: 0; }
-
-    #intro-popup.ni-play .ni-old   { animation: ni-fade 1.2s ease forwards, ni-out .8s ease 4.8s forwards; }
-    #intro-popup.ni-play .ni-arrow { animation: ni-arrow-in .6s ease 1.4s forwards, ni-out .6s ease 5.4s forwards; }
-    #intro-popup.ni-play .ni-new   { animation: ni-new-in 1.2s ease 2.2s forwards, ni-new-to-old 1.2s ease 5.4s forwards, ni-new-to-header 1.4s ease 6.8s forwards; }
-    #intro-popup.ni-play .ni-new-tall { animation: ni-out .35s ease 6.8s forwards; }
-    #intro-popup.ni-play .ni-new-wide { animation: ni-fade .45s ease 7.05s forwards; }
-    #intro-popup.ni-play .ni-layout { animation: ni-fade 1s ease 8.2s forwards; }
+    /* sits exactly where the header logo will be */
+    #intro-popup .ni-wide  { top: 20px; left: 28px; height: 44px; width: auto; transform-origin: 0 50%; }
 
     /* ---- message (header + body) ---- */
     #intro-popup .ni-layout { position: relative; z-index: 3; display: flex; flex-direction: column; flex: 1; min-height: 0; opacity: 0; }
@@ -84,41 +78,22 @@
     @keyframes ni-fade { to { opacity: 1; } }
     @keyframes ni-out  { to { opacity: 0; } }
     @keyframes ni-panel-in { to { opacity: 1; transform: none; } }
-    @keyframes ni-arrow-in { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
-    @keyframes ni-new-in   { from { opacity: 0; transform: translate(-50%, -50%) translateX(150px); } to { opacity: 1; transform: translate(-50%, -50%) translateX(200px); } }
-    @keyframes ni-new-to-old { from { opacity: 1; transform: translate(-50%, -50%) translateX(200px); } to { opacity: 1; transform: translate(-50%, -50%) translateX(-200px); } }
-    /* lands exactly on the header logo (44px tall, 20px/28px from the corner) */
-    @keyframes ni-new-to-header {
-      from { opacity: 1; top: 50%; left: 50%; width: 210px; height: 158px; transform: translate(-50%, -50%) translateX(-200px); }
-      to   { opacity: 1; top: 20px; left: 28px; width: 256px; height: 44px; transform: none; }
-    }
 
     /* phones: the logos stack vertically and the arrow points down */
     @media (max-width: 767px) {
       #intro-popup .ni-panel { min-height: 0; height: calc(100vh - 32px); max-height: 640px; }
-      #intro-popup .ni-old { width: 110px; transform: translate(-50%, -50%) translateY(-130px); }
-      #intro-popup .ni-arrow { transform: rotate(90deg); }
-      #intro-popup .ni-new { width: 160px; height: 120px; transform: translate(-50%, -50%) translateY(130px); }
-      #intro-popup.ni-play .ni-arrow { animation-name: ni-arrow-in-m, ni-out; }
-      #intro-popup.ni-play .ni-new { animation-name: ni-new-in-m, ni-new-to-old-m, ni-new-to-header-m; }
+      #intro-popup .ni-old  { width: 110px; height: 118px; margin: -59px 0 0 -55px; }
+      #intro-popup .ni-new  { width: 160px; height: 119px; margin: -60px 0 0 -80px; }
+      #intro-popup .ni-wide { top: 16px; left: 20px; height: 32px; }
       #intro-popup .ni-head { padding: 16px 20px 30px; }
       #intro-popup .ni-head-logo { height: 32px; }
       #intro-popup .ni-stripe { height: 18px; }
       #intro-popup .ni-body { padding: 28px 20px 20px; }
       #intro-popup .ni-scroll h2 { font-size: 21px; margin-bottom: 18px; }
       #intro-popup .ni-scroll p { font-size: 15.5px; margin-bottom: 16px; }
-      @keyframes ni-arrow-in-m { from { opacity: 0; transform: rotate(90deg) translateX(-30px); } to { opacity: 1; transform: rotate(90deg) translateX(0); } }
-      @keyframes ni-new-in-m   { from { opacity: 0; transform: translate(-50%, -50%) translateY(150px); } to { opacity: 1; transform: translate(-50%, -50%) translateY(130px); } }
-      @keyframes ni-new-to-old-m { from { opacity: 1; transform: translate(-50%, -50%) translateY(130px); } to { opacity: 1; transform: translate(-50%, -50%) translateY(-130px); } }
-      @keyframes ni-new-to-header-m {
-        from { opacity: 1; top: 50%; left: 50%; width: 160px; height: 120px; transform: translate(-50%, -50%) translateY(-130px); }
-        to   { opacity: 1; top: 16px; left: 20px; width: 186px; height: 32px; transform: none; }
-      }
     }
     @media (prefers-reduced-motion: reduce) {
       #intro-popup .ni-backdrop, #intro-popup .ni-panel { animation-duration: .01s; }
-      #intro-popup.ni-play .ni-stage { display: none; }
-      #intro-popup.ni-play .ni-layout { animation: ni-fade .3s ease forwards; }
     }
   </style>
   <!-- intro popup logos: fetch first, they are the first thing on screen -->
@@ -283,10 +258,8 @@
     <div class="ni-stage" aria-hidden="true">
       <img class="ni-old" src="assets/Photos/oldlogo-intro.png" alt="" width="486" height="520" fetchpriority="high" />
       <span class="ni-arrow"><svg viewBox="0 0 44 32" fill="none"><path d="M2 16h38M28 4l12 12-12 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      <span class="ni-new">
-        <img class="ni-new-tall" src="assets/Photos/newlogo-intro.png" alt="" width="699" height="520" fetchpriority="high" />
-        <img class="ni-new-wide" src="assets/Photos/logo-horizontal.png" alt="" width="988" height="170" />
-      </span>
+      <img class="ni-new" src="assets/Photos/newlogo-intro.png" alt="" width="699" height="520" fetchpriority="high" />
+      <img class="ni-wide" src="assets/Photos/logo-horizontal.png" alt="" width="988" height="170" />
     </div>
     <div class="ni-layout">
       <header class="ni-head">
